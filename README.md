@@ -1,307 +1,720 @@
-<<<<<<< HEAD
 # EPCET CSE Event Platform
+### A Complete Event Management, QR Attendance, Certificate & Activity Points Platform
 
-A mobile-first platform for the EPCET Computer Science & Engineering department to manage event approvals, registrations, verified attendance, certificates, activity points and mandatory post-event feedback for eligible attendees.
+A web-based event management platform developed for the **Computer Science and Engineering (CSE) Department of East Point College of Engineering & Technology (EPCET), Bengaluru**.
 
-## Current milestone
+The platform digitizes the complete event lifecycle, from event creation and approval to student registration, QR-based attendance, feedback collection, certificate generation, and activity point management.
 
-Phase 6 activity-points milestone: all Phase 1-5 functionality plus configurable attendance points, immutable point transactions, approval workflows, student statements, staff reports and CSV exports.
+---
 
-## Requirements
+## 1. Project Overview
 
-- Python 3.12
-- Node.js 20+
-- npm
-- Docker Desktop (only needed when running PostgreSQL locally)
+Managing academic events manually can lead to registration difficulties, attendance errors, delayed certificate distribution, and fragmented student participation records.
 
-## Backend setup (SQLite)
+The EPCET CSE Event Platform addresses these challenges through a centralized system that connects students, faculty members, and the Head of Department (HOD).
+
+The application provides:
+
+- Centralized event management.
+- Role-based authentication and authorization.
+- Student registration and profile management.
+- Event approval and publishing.
+- Online event registration.
+- QR-code-based attendance verification.
+- Event feedback collection.
+- Customizable certificate generation.
+- Student activity point tracking.
+- Academic semester management.
+- Analytics and downloadable reports.
+
+**Department scope:** Computer Science and Engineering (CSE).
+
+---
+
+## 2. Objectives
+
+1. Digitize the event management process within the CSE department.
+2. Simplify event creation, approval, and student registration.
+3. Provide reliable attendance verification using QR codes.
+4. Automate certificate generation and verification.
+5. Maintain centralized student participation records.
+6. Track student activity points across semesters and academic years.
+7. Provide meaningful reports and analytics to faculty and HOD.
+8. Improve transparency, security, and administrative efficiency.
+
+---
+
+## 3. Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React 19, TypeScript |
+| Build Tool | Vite |
+| Styling | Tailwind CSS 4 |
+| Icons | Lucide React |
+| Backend | Python 3.13, FastAPI |
+| Database ORM | SQLAlchemy 2 |
+| Database Migrations | Alembic |
+| Development Database | SQLite |
+| Production Database | PostgreSQL |
+| Authentication | Secure cookie-based sessions |
+| Password Hashing | Argon2 |
+| QR Code Generation | Python QR code library |
+| QR Scanning | ZXing Browser |
+| PDF Generation | ReportLab |
+| Testing | pytest, HTTPX, Playwright |
+| Email | Console Email Sender / SMTP |
+| Deployment Configuration | Docker Compose, Dockerfiles, Nginx |
+
+---
+
+## 4. User Roles
+
+The platform supports three primary account roles.
+
+### HOD
+
+The Head of Department has department-wide administrative access.
+
+Responsibilities:
+- Manage faculty invitations.
+- Manage student records.
+- Approve or reject student accounts.
+- Create and manage academic calendars.
+- Configure semesters and academic progression.
+- Manage and approve events.
+- Monitor department-wide activity points.
+- Access analytics and reports.
+- Manage certificate templates.
+
+### Faculty
+
+Faculty members manage their events and associated activities.
+
+Responsibilities:
+- Create and manage events.
+- Submit events for approval.
+- Manage event registrations.
+- Assign event volunteers.
+- Verify student attendance.
+- Manage feedback and activity points.
+- Generate certificates.
+- Access authorized reports.
+- Manage their own profile.
+
+### Student
+
+Students can access their own academic and event participation information.
+
+Responsibilities:
+- Register and manage their account.
+- Update permitted profile information.
+- Browse published events.
+- Register for events.
+- Access personal QR attendance credentials.
+- View attendance records.
+- Submit mandatory feedback after eligible events.
+- Download certificates.
+- Track activity points.
+- View participation history.
+
+### Additional Event Responsibilities
+
+**Student Coordinators:** Assist with event-related activities through assigned permissions.
+
+**Event Volunteers:** Receive event-specific attendance verification permissions. Their access is restricted to the events to which they are assigned.
+
+---
+
+## 5. Major Features and Modules
+
+### 5.1 Authentication and Account Management
+
+- Role-based login for HOD, faculty, and students.
+- Student registration using USN and activation codes.
+- Email verification.
+- Faculty invitation and account activation.
+- Faculty approval workflow for eligible student registrations.
+- Password reset workflow.
+- Secure session management.
+- Account lockout and login attempt protection.
+- CSRF protection.
+- Argon2 password hashing.
+
+### 5.2 Student Management
+
+A centralized student directory provides:
+
+- Student search by USN, name, and email.
+- Filtering by semester, section, and account status.
+- Paginated student records.
+- Detailed student profiles.
+- Academic and personal information.
+- Event registrations and attendance history.
+- Feedback records.
+- Certificate history.
+- Activity point records.
+- Participation history.
+- Profile photo management.
+- HOD-controlled academic and profile updates.
+
+### 5.3 Event Management
+
+Faculty and HOD can manage events through a centralized workflow.
+
+Features include:
+
+- Event creation and editing.
+- Event descriptions and categories.
+- Venue and scheduling information.
+- Registration capacity.
+- Registration deadlines.
+- Event approval and rejection.
+- Event publishing.
+- Event cancellation.
+- Event-specific volunteer assignment.
+- Participant management.
+
+### 5.4 Student Event Registration
+
+Students can:
+
+- Browse published events.
+- View event details.
+- Register for available events.
+- Cancel registrations when permitted.
+- View their registration history.
+
+The system enforces:
+- Registration deadlines.
+- Event capacity.
+- Duplicate registration prevention.
+- Registration status validation.
+- Transaction-safe capacity management.
+
+### 5.5 QR-Based Attendance Management
+
+The platform implements QR-based attendance verification.
+
+Workflow:
+
+1. A registered student receives a QR attendance credential.
+2. The student presents the QR code at the event.
+3. Authorized faculty or assigned volunteers scan the QR code.
+4. The backend validates the credential.
+5. Attendance is recorded.
+6. Duplicate or replayed attendance attempts are rejected.
+
+Additional capabilities:
+
+- QR token generation and rotation.
+- Hashed token storage.
+- Browser-based camera scanning.
+- Manual token entry fallback.
+- Attendance lists and summaries.
+- Manual attendance fallback for authorized staff.
+- Event completion tracking.
+- Audit logging.
+
+### 5.6 Feedback Management
+
+Feedback is collected after completed events.
+
+Important rules:
+
+- Only students with verified attendance are eligible.
+- Feedback is mandatory for eligible attendees.
+- One feedback submission is allowed per student per event.
+- Duplicate submissions are prevented.
+
+Faculty and HOD can access:
+
+- Eligible attendee counts.
+- Submitted and pending feedback.
+- Submission percentages.
+- Average ratings.
+- Rating distributions.
+- Feedback exports.
+
+### 5.7 Certificate Management
+
+The platform provides customizable certificates.
+
+Features include:
+
+- Certificate template creation.
+- Template editing, duplication, and deletion.
+- Dynamic placeholders.
+- Text positioning and formatting.
+- Font, size, alignment, and color customization.
+- Logo and signature uploads.
+- Certificate preview.
+- PDF certificate generation.
+- Individual and bulk certificate generation.
+- Certificate download.
+- Certificate revocation and reissue.
+- Public certificate verification using QR codes.
+
+Certificate eligibility is based on valid event registration, verified attendance, and event completion.
+
+### 5.8 Activity Points Management
+
+The activity points module tracks student participation.
+
+Features include:
+
+- Configurable event attendance points.
+- Point categories.
+- Maximum point limits.
+- Optional feedback prerequisites.
+- Optional approval workflows.
+- Individual and bulk point awards.
+- Point adjustments and revocations.
+- Student activity point totals.
+- Semester-wise and academic-year-wise summaries.
+- Participation history.
+- CSV statement exports.
+
+Point transactions are maintained through an auditable ledger.
+
+### 5.9 Academic Calendar and Semester Management
+
+The academic calendar supports the department's academic progression.
+
+Features include:
+
+- July–June academic year structure.
+- Semester configuration.
+- Faculty semester overrides.
+- Roster-based semester information.
+- Academic calendar-based semester resolution.
+- HOD semester promotion.
+- Promotion history.
+- Protection of historical activity point records.
+
+Semester resolution priority:
+
+1. Faculty override.
+2. Imported roster information.
+3. Academic calendar configuration.
+
+### 5.10 Dashboards and Reports
+
+Role-specific dashboards provide relevant information.
+
+**HOD Dashboard**
+- Department-level event statistics.
+- Student and faculty information.
+- Attendance analytics.
+- Feedback statistics.
+- Activity point reports.
+- Academic calendar information.
+
+**Faculty Dashboard**
+- Managed events.
+- Registration statistics.
+- Attendance reports.
+- Feedback analytics.
+- Certificate management.
+- Activity point management.
+
+**Student Dashboard**
+- Upcoming events.
+- Event registrations.
+- Attendance history.
+- Feedback status.
+- Certificates.
+- Activity point summaries.
+- Participation history.
+
+Report exports include CSV and PDF formats where supported.
+
+---
+
+## 6. System Architecture
+
+The platform follows a frontend-backend architecture.
+
+```text
+                  USERS
+                    |
+                    |
+          React + TypeScript Frontend
+                    |
+                    |
+             FastAPI REST API
+                    |
+          -----------------------
+          |          |          |
+       Auth      Business     Reports
+                   Logic
+          |          |          |
+          -----------------------
+                    |
+              SQLAlchemy ORM
+                    |
+             Database Layer
+                    |
+             SQLite / PostgreSQL
+```
+
+### Backend Structure
+
+```text
+backend/
+├── app/
+│   ├── api/
+│   ├── core/
+│   ├── models/
+│   ├── schemas/
+│   ├── services/
+│   └── main.py
+├── migrations/
+├── tests/
+├── uploads/
+├── .env.example
+├── Dockerfile
+└── requirements.txt
+```
+
+### Frontend Structure
+
+```text
+frontend/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   ├── services/
+│   ├── hooks/
+│   ├── styles/
+│   └── main.tsx
+├── public/
+├── e2e/
+├── .env.example
+├── Dockerfile
+├── nginx.conf
+└── package.json
+```
+
+---
+
+## 7. Installation and Local Setup
+
+### Prerequisites
+
+Install the following:
+
+- Python 3.13
+- Node.js and npm
+- Git
+- A code editor such as Visual Studio Code
+
+Docker is optional for local SQLite development.
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Austin1076/QR-event-attendance-system.git
+```
+
+Navigate to the project:
+
+```bash
+cd QR-event-attendance-system
+```
+
+### Step 2: Set Up the Python Environment
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install backend dependencies:
 
 ```bash
 cd backend
-python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-copy ..\.env.example ..\.env  # Windows; use cp on macOS/Linux
-alembic upgrade head
-uvicorn app.main:app --reload
 ```
 
-API: http://localhost:8000  
-Swagger: http://localhost:8000/docs  
-Health: http://localhost:8000/api/v1/health
+### Step 3: Configure Environment Variables
 
-Event registration endpoints are available under `/api/v1/events`:
+Create the backend environment file using the supplied example:
 
-- `GET /published` — published events for the authenticated student
-- `GET /{event_id}` — event details visible to the current account
-- `POST /{event_id}/register` — register the authenticated student
-- `DELETE /{event_id}/register` — cancel the authenticated student's registration
-- `GET /my-registrations` — registration history for the authenticated student
-- `GET /{event_id}/participants` — staff-only participant list
+```powershell
+Copy-Item .env.example .env
+```
 
-Additional attendance endpoints are available under `/api/v1/events`:
+Review `.env` and configure the database, application security settings, and email provider according to the environment.
 
-- `GET /{event_id}/attendance-credential` — current student's QR credential
-- `POST /{event_id}/attendance/verify` — QR verification for staff or assigned volunteers
-- `POST /{event_id}/attendance/manual` — staff-only manual attendance
-- `GET /{event_id}/attendance` — attendance list and summary
-- `POST /{event_id}/complete` — staff-only event completion after the event ends
-- `GET /volunteer-assignments` — assigned event-scanning scope for a student volunteer
+Do not commit `.env` or production secrets to GitHub.
 
-QR credentials use cryptographically secure random tokens. Only SHA-256
-hashes are stored, and retrieving a credential rotates the stored hash to
-invalidate older screenshots.
+### Step 4: Run Database Migrations
 
-## Certificate management
-
-Faculty and HOD users can create and preview templates from the Certificates
-dashboard. Templates support portrait/landscape dimensions, colors, fonts,
-borders, positioned text/decorative elements, logos and signature images.
-Uploaded assets are type/signature/size validated and stored under generated
-filenames in `backend/uploads/certificate_assets`.
-
-Supported placeholders are:
-
-`{{student_name}}`, `{{student_usn}}`, `{{event_name}}`, `{{event_date}}`,
-`{{event_venue}}`, `{{certificate_id}}`, `{{issue_date}}`,
-`{{activity_points}}`, and `{{academic_year}}`.
-
-Certificates can only be issued after a registration is active, attendance is
-verified, and the event is completed. The backend enforces one active
-certificate per student/event, creates a cryptographically random verification
-token (only its hash is stored), embeds a QR verification link in the PDF, and
-records issuance/download/revocation/reissue actions in the audit log.
-
-Certificate endpoints are under `/api/v1/certificates`:
-
-- `GET/POST /templates`, `GET/PUT/DELETE /templates/{id}` and `POST /templates/{id}/duplicate`
-- `POST /templates/{id}/logo` or `/signature` and `GET /templates/{id}/preview`
-- `GET /events/{event_id}/eligible-attendees`
-- `POST /events/{event_id}/generate` and `/generate-bulk`
-- `GET /events/{event_id}`, `GET /my`, and `GET /{certificate_id}/download`
-- `POST /{certificate_id}/revoke` and `/reissue`
-- public `GET /verify/{certificate_number_or_token}`
-
-Public verification exposes only the certificate number, status, student name,
-event name and issue date. Revoked certificates remain verifiable and show
-their revoked status. PDF files are served only after backend authorization.
-
-## Post-event feedback
-
-Feedback is mandatory only for students whose registration is active and whose
-attendance was verified. Students who registered but did not attend, students
-with cancelled registrations, and students without a registration cannot submit
-feedback. Feedback is available after an event is completed, and the database
-enforces exactly one response per event and student.
-
-The student Feedback dashboard shows pending and submitted events. The form
-collects 1–5 ratings for overall event quality, content, organization, venue and
-facilities, learning relevance and satisfaction, plus written suggestions and
-optional comments.
-
-Faculty can manage feedback for events they created; HOD users can manage all
-department events. Aggregate summaries include eligible attendees, submitted
-responses, pending responses, submission percentage, average ratings and
-per-question rating distributions. Authorized staff can view response comments
-and export a CSV; students can access only their own response.
-
-Feedback endpoints are under `/api/v1/feedback`:
-
-- `GET /my` — current student's pending/submitted feedback status
-- `GET /events/{event_id}` — current student's eligible feedback form/status
-- `POST /events/{event_id}` — submit one validated response
-- `GET /responses/{feedback_id}` — ownership-protected response access
-- `GET /managed-events` — staff feedback summaries
-- `GET /events/{event_id}/summary` — aggregate event analytics
-- `GET /events/{event_id}/responses` — authorized response details
-- `GET /events/{event_id}/export.csv` — authorized CSV export
-
-All feedback writes use the existing session and CSRF protections and create
-audit-log entries. Activity points are intentionally not calculated in Phase 5.
-
-## Activity points
-
-Faculty and HOD users can configure points per event. The default eligibility
-rule is an active event registration, verified attendance and a completed
-event. Registration alone never awards points. An event may optionally require
-feedback completion or staff approval before points become posted.
-
-Activity points use an append-only ledger. Initial awards, adjustments and
-revocations are separate signed transactions; historical rows are never
-silently overwritten. Each attendance/category award has a database-enforced
-unique key, and every adjustment or revocation requires a reason. Ledger rows
-snapshot the student's effective semester and derived academic year at award
-time, so later profile changes do not rewrite historical reports.
-
-Student endpoints are under `/api/v1/activity-points`:
-
-- `GET /me` — total, semester/year totals, event/category breakdown and recent transactions
-- `GET /me/statement.csv` — institutional participation statement
-
-Faculty/HOD endpoints include:
-
-- `GET /events` — permitted event point configuration and eligibility counts
-- `PUT /events/{event_id}/configuration` — configure attendance/category points and rules
-- `GET /events/{event_id}/eligible` — verified attendees eligible for awarding
-- `POST /events/{event_id}/award` and `/award-bulk` — individual or bulk awards
-- `POST /transactions/{id}/approve` — approve configured pending awards
-- `POST /transactions/{id}/adjust` — append a reasoned signed adjustment
-- `POST /transactions/{id}/revoke` — append a reasoned negative reversal
-- `GET /reports` and `GET /reports.csv` — student/event/category point reports
-
-Faculty can manage only events they created; HOD users have department-wide
-access. All writes use the existing session/CSRF protections, authorization,
-database transactions and audit logging.
-
-## Academic calendar and semester management
-
-Academic years use the July-to-June format, such as `2026-27`. Authorized
-faculty/HOD users can configure semester date ranges and semester numbers.
-Semester resolution follows: faculty override, then imported roster semester,
-then the active academic-calendar semester. HOD promotion skips students with
-explicit overrides and records the result in the promotion log. Activity-point
-transactions snapshot semester and academic year at award time, preserving
-historical accuracy.
-
-Endpoints are under `/api/v1/academic-calendar`:
-
-- `GET`/`POST /` — list or create semester periods
-- `PUT /{id}` — edit future, unused entries
-- `GET /resolve` and `GET /students/{student_id}/resolve` — resolution
-- `POST /students/{student_id}/override` — reasoned override
-- `POST /promote` — HOD semester promotion
-
-## Dashboards and reports
-
-Role-specific dashboards summarize events, approvals, registrations,
-attendance, feedback, certificates and activity points. Reporting endpoints
-are under `/api/v1/reports`:
-
-- `GET /dashboard-summary` — role-specific metrics
-- `GET /me` — student participation history
-- `GET /overview` — authorized event-wise registration, attendance, feedback,
-  certificate and point summaries
-- `GET /overview.csv` and `GET /overview.pdf` — authorized exports
-
-Faculty reports are limited to events they created; HOD reports cover the CSE
-department. No clubs or multi-department data model is introduced.
-
-## Student management
-
-HOD and faculty accounts have access to the CSE Student Management directory.
-It supports server-side search by USN/name/email, semester/section/status
-filters, pagination, department counts, pending-account review, and protected
-student profile views. Student profiles include registrations, attendance,
-feedback, certificates, activity points and participation history.
-
-Endpoints are under `/api/v1/student-management`:
-
-- `GET /students` — authorized directory, filters, pagination and counts
-- `GET /students/{student_id}` — authorized detailed student profile
-- `GET /students/{student_id}/photo` — protected profile photo retrieval
-- `PUT /students/{student_id}` — HOD-only permitted profile/academic updates
-
-Student account approval and rejection continue to use the existing
-`/api/v1/students/{usn}/review` workflow, including email-verification checks,
-CSRF protection and audit logging. USNs are never editable through the module.
-
-## Deployment workflow
+From the `backend` directory:
 
 ```bash
-docker compose up --build -d
+python -m alembic upgrade head
 ```
 
-Set `DATABASE_URL`, `CORS_ORIGINS`, `SESSION_COOKIE_SECURE=true`, bootstrap
-credentials and SMTP settings in production. The compose stack persists
-PostgreSQL in a named volume and maps `backend/uploads` into the API container;
-the API runs `alembic upgrade head` before startup and the frontend is served by
-Nginx with SPA fallback. For a split deployment, build `backend/Dockerfile`
-and `frontend/Dockerfile` separately and set the frontend build argument
-`VITE_API_BASE_URL`. PostgreSQL must be tested in CI or deployment infrastructure
-before claiming production database verification.
+Check the current migration:
 
-## Certificate editor
+```bash
+python -m alembic current
+```
 
-Faculty and HOD users can create, edit, duplicate and remove unused templates
-from the certificate management screen. The visual editor previews sample data,
-supports `{{student_name}}`, `{{student_usn}}`, `{{event_name}}`,
-`{{event_date}}`, `{{event_venue}}`, `{{certificate_id}}`, `{{issue_date}}`,
-`{{activity_points}}` and `{{academic_year}}`, and allows positioned text,
-logo/signature elements, font controls, alignment and branding uploads. The
-backend validates placeholders and image signatures, generates PDFs with the
-same element coordinates, and embeds a public verification QR code.
+### Step 5: Start the Backend
 
-## End-to-end demonstration workflow
+```bash
+python -m uvicorn app.main:app --reload
+```
 
-1. Bootstrap HOD and import the CSE roster.
-2. Activate faculty and configure the July-to-June calendar.
-3. Create/approve/publish an event and register a student.
-4. Scan attendance, complete the event and submit eligible feedback.
-5. Configure/award activity points and review the student statement.
-6. Create a certificate template, issue a certificate and verify its QR link.
-7. Review dashboards and export authorized reports.
+Backend:
 
-## Frontend setup
+```text
+http://localhost:8000
+```
+
+Interactive API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### Step 6: Set Up the Frontend
+
+Open another terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
 npm install
+```
+
+Create the frontend environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Frontend: http://localhost:5173
-
-For a different backend host, create `frontend/.env` from
-`frontend/.env.example` and set `VITE_API_BASE_URL` before starting Vite.
-
-## PostgreSQL local service
-
-From the repository root:
-
-```bash
-docker compose up -d db
-```
-
-Then set `DATABASE_URL` in `.env` to:
+Frontend:
 
 ```text
-postgresql+psycopg://epcet:local_dev_change_me@localhost:5432/epcet_cse
+http://localhost:5173
 ```
 
-Run Alembic migrations after changing the database URL.
+### Step 7: Build the Frontend
 
-## Tests
+To verify the production build:
 
 ```bash
-cd backend
-pytest
-
-cd ../frontend
 npm run build
-npx playwright install chromium
-npm run e2e
 ```
 
-The default Playwright suite is safe public smoke coverage. Authenticated
-workflow coverage is opt-in and requires `E2E_ISOLATED=true`,
-`E2E_STUDENT_EMAIL` and `E2E_STUDENT_PASSWORD` for a disposable seeded test
-environment; it is intentionally disabled for normal developer databases.
+---
 
-## Important security notes
+## 8. API Documentation
 
-- Do not commit `.env` or real credentials.
-- The initial HOD bootstrap script will refuse to run without explicit environment credentials and will never create a default password.
-- Production deployment must use HTTPS, secure cookies, managed secrets and PostgreSQL backups.
-- SQLite is intended only for local development and tests; PostgreSQL is the production database.
+The backend exposes REST API endpoints through FastAPI.
 
-## Product rules already captured in the architecture
+Once the backend is running, access:
 
-- One department (CSE); no club or multi-department workflows in v1.
-- Roster-based student onboarding; default USN regex is configurable.
-- Effective semester precedence: faculty override, imported semester, then USN/calendar derivation.
-- Feedback is mandatory for students who attended a completed event; one response per attendee per event.
-=======
-# QR-event-attendance-system
-QR-based college event registration and attendance system built with Python, SQLite and QR codes. Admins create events, students register and get a unique QR, volunteers scan to mark attendance once, and a dashboard exports CSV reports. Developed using Agile Scrum for the SEPM (24CS51) course.
->>>>>>> origin/main
+**Swagger UI**
+
+```text
+http://localhost:8000/docs
+```
+
+**ReDoc**
+
+```text
+http://localhost:8000/redoc
+```
+
+API routes are organized under:
+
+```text
+/api/v1/
+```
+
+Major API groups include:
+
+- Authentication
+- Student registration
+- Faculty management
+- Student management
+- Roster management
+- Event management
+- Event registration
+- Attendance verification
+- Certificate management
+- Feedback management
+- Activity points
+- Academic calendar
+- Reports and analytics
+
+---
+
+## 9. Testing
+
+The project includes backend automated tests and frontend browser smoke tests.
+
+### Backend Tests
+
+Run from the `backend` directory:
+
+```bash
+python -m pytest -v
+```
+
+Run backend compilation checks:
+
+```bash
+python -m compileall -q app migrations tests
+```
+
+### Frontend Production Build
+
+Run from the `frontend` directory:
+
+```bash
+npm run build
+```
+
+### Playwright Tests
+
+The frontend includes Playwright end-to-end smoke tests.
+
+Run the configured Playwright suite using the project's available scripts and configuration.
+
+Authenticated end-to-end tests require a disposable test environment and the configured E2E credentials. Do not use real production accounts for isolated test runs.
+
+### Previously Recorded Validation
+
+The development validation report recorded:
+
+| Validation | Result |
+|---|---|
+| Backend compilation | Passed |
+| Backend pytest suite | 41 tests passed |
+| Frontend TypeScript checks | Passed |
+| Frontend production build | Passed |
+| Public Playwright smoke tests | 2 passed |
+| Attendance scanner fallback test | 1 passed |
+| Fresh SQLite migration | Passed |
+| Existing SQLite database upgrade | Passed |
+
+These are development-time results, not a guarantee that every deployment environment or browser has been tested.
+
+PostgreSQL production deployment and physical camera testing should be validated in their target environments.
+
+---
+
+## 10. Security and Data Integrity
+
+Security is a core part of the application.
+
+Implemented protections include:
+
+- Argon2 password hashing.
+- Secure cookie-based authentication.
+- CSRF protection.
+- Role-based authorization.
+- Account lockout and login attempt protection.
+- Hashed QR attendance tokens.
+- QR replay and duplicate attendance prevention.
+- Event-specific volunteer permissions.
+- Student record ownership checks.
+- Database uniqueness constraints.
+- Transaction-safe registration capacity management.
+- Audit logging.
+- Validated profile photo and certificate asset uploads.
+- Protected certificate downloads.
+- Public certificate verification without exposing private account information.
+
+Sensitive configuration and user-uploaded files must be protected during deployment.
+
+---
+
+## 11. Innovation and Key Contributions
+
+The project combines multiple academic event workflows into a single platform.
+
+Key contributions:
+
+1. QR-based attendance verification with secure token validation.
+2. Event-specific volunteer permissions.
+3. Automated certificate generation with customizable templates.
+4. Public certificate verification.
+5. Mandatory attendance-gated feedback collection.
+6. Auditable activity point management.
+7. Semester-wise and academic-year-wise participation tracking.
+8. Centralized student management.
+9. Academic progression and semester promotion.
+10. Integrated event analytics and report generation.
+
+---
+
+## 12. Future Enhancements
+
+Potential future improvements include:
+
+- Live deployment with PostgreSQL.
+- Automated email delivery using a production SMTP provider.
+- Cloud-based file storage.
+- Advanced event analytics.
+- Mobile application integration.
+- Automated certificate email distribution.
+- Additional browser and mobile camera compatibility testing.
+- More comprehensive authenticated end-to-end testing.
+- Automated backup and recovery workflows.
+
+---
+
+## 13. Project Scope
+
+This application is designed specifically for the CSE department of EPCET.
+
+The current user interface and workflows are department-focused. The underlying architecture can be extended in the future if institutional requirements change.
+
+---
+
+## 14. Project Status
+
+**Development status:** Core platform modules implemented.
+
+The application includes authentication, student management, event workflows, registration, QR attendance, feedback, certificates, activity points, academic calendar management, dashboards, and reporting.
+
+Local SQLite development and automated validation have been performed.
+
+Production deployment, live PostgreSQL validation, and complete authenticated browser testing remain separate deployment and verification activities.
+
+---
+
+## 15. Author and Repository
+
+**Project:** EPCET CSE Event Platform  
+**Institution:** East Point College of Engineering & Technology, Bengaluru  
+**Department:** Computer Science and Engineering
+
+**GitHub Repository:**
+
+https://github.com/Austin1076/QR-event-attendance-system
+
+---
+
+## License
+
+Specify the project's intended license before distributing or reusing the source code.
